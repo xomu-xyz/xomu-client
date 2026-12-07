@@ -189,7 +189,7 @@ export function validRoute(r: Route): boolean {
   return r.every((x) => x >= 0 && x % ROUTE_STEP === 0) && r.reduce((a, b) => a + b, 0) === 10_000;
 }
 
-/// the config with a species' launch-time fee terms in place, mirroring Species::fee_params:
+/// the config with a species' launch-time fee terms in place, the way the program applies them:
 /// species launched since the fee lock keep their launch fees; older ones follow the config
 export function feeParamsOf(s: Partial<Pick<SpeciesAccount, 'fees'>>, p: ConfigParams): ConfigParams {
   const f = s.fees;
@@ -199,7 +199,7 @@ export function feeParamsOf(s: Partial<Pick<SpeciesAccount, 'fees'>>, p: ConfigP
   return f.version >= 2 ? { ...out, prizeShareBps: f.prizeShareBps, parentShareBps: f.parentShareBps } : out;
 }
 
-/// the part of a base fee the species hands back to the trader, mirroring Species::accrue
+/// the part of a base fee the species hands back to the trader, the way the program accrues fees
 export function cashbackOf(s: Pick<SpeciesAccount, 'route' | 'kind'> & Partial<Pick<SpeciesAccount, 'fees'>>, p: ConfigParams, baseFee: bigint): bigint {
   const lane = lanesOf(s)[1];
   if (!lane) return 0n;

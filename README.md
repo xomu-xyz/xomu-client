@@ -4,14 +4,14 @@
 [![npm](https://img.shields.io/npm/v/@xomu/client.svg)](https://www.npmjs.com/package/@xomu/client)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Read [Xomu](https://xomu.xyz) straight from Solana. Xomu is a launchpad where every coin hatches its own species: each buy opens an egg that becomes an NFT creature with its own genes, and holders battle with them.
+Read [Xomu](https://xomu.xyz) straight from Solana. Xomu is a launchpad on Solana where every coin hatches its own beasts and holders battle with them: each buy opens an egg that becomes an NFT creature with its own genes.
 
 This package has what you need to read it without our servers:
 
 - the program's Anchor IDL (`idl/xomu.json`) and its TypeScript types
-- decoders for every account (Species, Creature, Config, Nest, Listing, Bounty), PDAs and program events
+- decoders for the accounts you will read (Species, Creature, Config, Nest, Listing, Bounty, Roll), PDAs and program events
 - the bonding curve math, the same integer arithmetic the program runs, so a quote here is what a buy will cost
-- `toXomu()`, which turns an on-chain creature into the battle-ready Xomu the game uses, through [xomu-engine](https://github.com/xomu-xyz/xomu-engine)
+- `toXomu()`, which turns an on-chain creature into the Xomu the game battles with, through [xomu-engine](https://github.com/xomu-xyz/xomu-engine)
 
 It only reads. Transactions are built and signed by the Xomu app.
 
@@ -46,7 +46,7 @@ The numbers change as people trade. It uses the public devnet RPC, which is rate
 npm install @xomu/client @xomu/engine @solana/web3.js@1
 ```
 
-It needs version 1 of `@solana/web3.js`.
+`@solana/web3.js` must be 1.x.
 
 Read a coin by its mint and turn its first Xomu into a game Xomu:
 
