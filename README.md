@@ -43,8 +43,10 @@ The numbers change as people trade. It uses the public devnet RPC, which is rate
 ## Use it in your project
 
 ```bash
-npm install @xomu/client @xomu/engine @solana/web3.js
+npm install @xomu/client @xomu/engine @solana/web3.js@1
 ```
+
+It needs version 1 of `@solana/web3.js`.
 
 Read a coin by its mint and turn its first Xomu into a game Xomu:
 
