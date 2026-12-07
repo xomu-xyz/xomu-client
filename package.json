@@ -8,28 +8,53 @@
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js", "require": "./dist/index.cjs" },
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
     "./idl": "./idl/xomu.json"
   },
-  "files": ["dist", "src", "idl", "LICENSE", "README.md"],
+  "files": [
+    "dist",
+    "src",
+    "idl",
+    "LICENSE",
+    "README.md"
+  ],
   "sideEffects": false,
-  "repository": { "type": "git", "url": "git+https://github.com/xomu-xyz/xomu-client.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xomu-xyz/xomu-client.git"
+  },
   "homepage": "https://xomu.xyz/developers",
-  "keywords": ["solana", "anchor", "idl", "xomu", "nft", "bonding-curve"],
-  "publishConfig": { "access": "public" },
-  "engines": { "node": ">=20" },
+  "keywords": [
+    "solana",
+    "anchor",
+    "idl",
+    "xomu",
+    "nft",
+    "bonding-curve"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "tsup",
+    "prepare": "tsup",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "read": "tsx examples/read-coins.ts",
-    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+    "prepublishOnly": "npm run typecheck && npm test"
   },
   "dependencies": {
     "@coral-xyz/anchor": "0.31.1",
     "@solana/spl-token": "0.4.13",
     "@solana/web3.js": "1.98.4",
-    "@xomu/engine": "^0.1.0",
+    "@xomu/engine": "github:xomu-xyz/xomu-engine#v0.1.0",
     "bn.js": "5.2.5"
   },
   "devDependencies": {
@@ -39,5 +64,8 @@
     "tsx": "^4.19.2",
     "typescript": "^5.6.3",
     "vitest": "^2.1.8"
+  },
+  "bugs": {
+    "url": "https://github.com/xomu-xyz/xomu-client/issues"
   }
 }
