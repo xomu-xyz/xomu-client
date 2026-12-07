@@ -1,6 +1,6 @@
 {
   "name": "@xomu/client",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Read Xomu on Solana: the program IDL, account decoders, PDAs, events, bonding curve quotes, and the game-ready Xomu behind every on-chain creature.",
   "license": "MIT",
   "type": "module",
@@ -53,8 +53,8 @@
   "dependencies": {
     "@coral-xyz/anchor": "0.31.1",
     "@solana/spl-token": "0.4.13",
-    "@solana/web3.js": "1.98.4",
-    "@xomu/engine": "github:xomu-xyz/xomu-engine#v0.1.0",
+    "@solana/web3.js": "^1.98.4",
+    "@xomu/engine": "^0.1.0",
     "bn.js": "5.2.5"
   },
   "devDependencies": {

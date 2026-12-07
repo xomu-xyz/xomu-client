@@ -1,6 +1,7 @@
 # Xomu client
 
 [![CI](https://github.com/xomu-xyz/xomu-client/actions/workflows/ci.yml/badge.svg)](https://github.com/xomu-xyz/xomu-client/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@xomu/client.svg)](https://www.npmjs.com/package/@xomu/client)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Read [Xomu](https://xomu.xyz) straight from Solana. Xomu is a launchpad where every coin hatches its own species: each buy opens an egg that becomes an NFT creature with its own genes, and holders battle with them.
@@ -41,10 +42,8 @@ The numbers change as people trade. It uses the public devnet RPC, which is rate
 
 ## Use it in your project
 
-It is not on npm yet. Install it from GitHub, pinned to a release, together with the engine and web3.js; both packages build themselves on install:
-
 ```bash
-npm install github:xomu-xyz/xomu-client#v0.1.1 github:xomu-xyz/xomu-engine#v0.1.0 @solana/web3.js@1.98.4
+npm install @xomu/client @xomu/engine @solana/web3.js
 ```
 
 Read a coin by its mint and turn its first Xomu into a game Xomu:
