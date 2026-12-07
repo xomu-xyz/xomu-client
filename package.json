@@ -1,6 +1,6 @@
 {
   "name": "@xomu/client",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Read Xomu on Solana: the program IDL, account decoders, PDAs, events, bonding curve quotes, and the game-ready Xomu behind every on-chain creature.",
   "license": "MIT",
   "type": "module",

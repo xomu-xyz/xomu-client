@@ -44,7 +44,7 @@ The numbers change as people trade. It uses the public devnet RPC, which is rate
 It is not on npm yet. Install it from GitHub, pinned to a release, together with the engine and web3.js; both packages build themselves on install:
 
 ```bash
-npm install github:xomu-xyz/xomu-client#v0.1.0 github:xomu-xyz/xomu-engine#v0.1.0 @solana/web3.js@1.98.4
+npm install github:xomu-xyz/xomu-client#v0.1.1 github:xomu-xyz/xomu-engine#v0.1.0 @solana/web3.js@1.98.4
 ```
 
 Read a coin by its mint and turn its first Xomu into a game Xomu:
