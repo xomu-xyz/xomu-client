@@ -1,0 +1,43 @@
+{
+  "name": "@xomu/client",
+  "version": "0.1.0",
+  "description": "Read Xomu on Solana: the program IDL, account decoders, PDAs, events, bonding curve quotes, and the game-ready Xomu behind every on-chain creature.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js", "require": "./dist/index.cjs" },
+    "./idl": "./idl/xomu.json"
+  },
+  "files": ["dist", "src", "idl", "LICENSE", "README.md"],
+  "sideEffects": false,
+  "repository": { "type": "git", "url": "git+https://github.com/xomu-xyz/xomu-client.git" },
+  "homepage": "https://xomu.xyz/developers",
+  "keywords": ["solana", "anchor", "idl", "xomu", "nft", "bonding-curve"],
+  "publishConfig": { "access": "public" },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "read": "tsx examples/read-coins.ts",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "0.31.1",
+    "@solana/spl-token": "0.4.13",
+    "@solana/web3.js": "1.98.4",
+    "@xomu/engine": "^0.1.0",
+    "bn.js": "5.2.5"
+  },
+  "devDependencies": {
+    "@types/bn.js": "5.1.6",
+    "@types/node": "^22.10.2",
+    "tsup": "^8.5.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  }
+}
