@@ -1,6 +1,4 @@
-// Reading the Xomu program: account types and decoders, PDAs, program events, and the bonding
-// curve math, which mirrors the program's own arithmetic exactly so a quote here is what the
-// program will charge.
+// Reading the Xomu program: decoders, PDAs, events and curve math that matches the program
 import { AnchorProvider, EventParser, Program, type IdlAccounts, type IdlTypes, type Wallet } from '@coral-xyz/anchor';
 import BN from 'bn.js';
 import { Connection, PublicKey } from '@solana/web3.js';
@@ -57,7 +55,7 @@ export const listingPda = (creature: PublicKey) => pda(Buffer.from('listing'), c
 export const referralPda = (user: PublicKey) => pda(Buffer.from('referral'), user.toBuffer());
 export const migratorPda = (species: PublicKey) => pda(Buffer.from('migrator'), species.toBuffer());
 export const bountyPda = (buyer: PublicKey, seed: BN) => pda(Buffer.from('bounty'), buyer.toBuffer(), u64(seed));
-/// the pending genome roll of a hatch or rebirth: pins the nest boost, and in VRF builds its randomness
+/// the pending genome roll of a hatch or rebirth (nest boost, VRF randomness)
 export const rollPda = (creature: PublicKey) => pda(Buffer.from('roll'), creature.toBuffer());
 export const vaultOf = (mint: PublicKey, species: PublicKey, tokenProgram = TOKEN_2022_PROGRAM_ID) =>
   getAssociatedTokenAddressSync(mint, species, true, tokenProgram);
@@ -74,13 +72,10 @@ export function xomuProgram(conn: Connection, payer: PublicKey = PublicKey.defau
 
 // the Program's coder speaks camelCase, like the generated types
 export const coder = xomuProgram(new Connection(DEVNET_RPC)).coder.accounts;
-/// the smallest layout the program parses (the IDL cannot size strings): species an older
-/// program wrote are shorter until `upgrade_species` grows them
+/// the smallest species layout the program parses; older accounts are shorter until upgraded
 export const SPECIES_SIZE = 431;
 export const CONFIG_SIZE = 414;
-/// what new accounts are allocated with: the fields after the old end are optional tails
-/// (fee lock, nest lock, royalty lock, config and creature extensions) that older
-/// accounts read as zero, i.e. absent
+/// the size new species get; fields past the old end are optional tails older accounts read as zero
 export const SPECIES_SPACE = 463;
 export const CONFIG_SPACE = 471;
 export const CREATURE_SPACE = 232;
@@ -144,8 +139,7 @@ export async function fetchBounties(conn: Connection) {
 /// the fee lock version this program writes (the `fees` field of a Species)
 export const FEE_LOCK_VERSION = 2;
 
-/// species an older program wrote: shorter layouts, or a fee lock below the current
-/// version (buybacks need version 2). `upgrade_species` brings them up to date
+/// species an older program wrote, which `upgrade_species` brings up to date
 export async function speciesNeedingUpgrade(conn: Connection): Promise<PublicKey[]> {
   const rows = await conn.getProgramAccounts(PROGRAM_ID, { filters: [{ memcmp: coder.memcmp('species') }] });
   return rows.filter((r) => r.account.data.length < SPECIES_SPACE || decodeSpecies(r.account.data).fees.version < FEE_LOCK_VERSION).map((r) => r.pubkey);
@@ -189,8 +183,7 @@ export function validRoute(r: Route): boolean {
   return r.every((x) => x >= 0 && x % ROUTE_STEP === 0) && r.reduce((a, b) => a + b, 0) === 10_000;
 }
 
-/// the config with a species' launch-time fee terms in place, the way the program applies them:
-/// species launched since the fee lock keep their launch fees; older ones follow the config
+/// the config with a species' launch-time fee terms applied, as the program does
 export function feeParamsOf(s: Partial<Pick<SpeciesAccount, 'fees'>>, p: ConfigParams): ConfigParams {
   const f = s.fees;
   if (!f || f.version === 0) return p;
@@ -208,8 +201,7 @@ export function cashbackOf(s: Pick<SpeciesAccount, 'route' | 'kind'> & Partial<P
   return ((creator - parents) * BigInt(lane)) / BPS;
 }
 
-/// what a trade on `amount` lamports actually costs in fees right now: the
-/// fee at the launch age less the cashback, as Species::charge books it
+/// what a trade of `amount` lamports costs in fees right now, cashback taken off
 export function chargeOf(s: SpeciesAccount, p: ConfigParams, amount: bigint, nowSecs: number): bigint {
   const f = feeParamsOf(s, p);
   const total = fee(amount, feeBpsAt(f, nowSecs - s.createdAt.toNumber()));
@@ -217,7 +209,7 @@ export function chargeOf(s: SpeciesAccount, p: ConfigParams, amount: bigint, now
   return total - cashbackOf(s, p, base < total ? base : total);
 }
 
-/// the fee on an exit (sell or release): the base fee only, never the snipe premium, as Species::charge_exit
+/// the fee on a sell or release: the base fee only, never the snipe premium
 export function exitChargeOf(s: SpeciesAccount, p: ConfigParams, amount: bigint): bigint {
   const base = fee(amount, feeParamsOf(s, p).feeBps);
   return base - cashbackOf(s, p, base);
@@ -294,9 +286,7 @@ export function releaseQuote(s: SpeciesAccount, p: ConfigParams, backing: BN, no
   return { sol: gross, fee: f, total: gross - f };
 }
 
-/// tokens a buyer gets for spending `solIn` lamports, fee included. The
-/// program sells exact token amounts, so this inverts buyCost with the fee
-/// folded in and then rounds down until the exact cost fits the budget.
+/// tokens a buyer gets for `solIn` lamports, fee included, rounded down to fit the budget
 export function buyQuoteForSol(s: SpeciesAccount, p: ConfigParams, solIn: bigint, nowSecs = Date.now() / 1000): (Quote & { tokens: bigint }) | null {
   if (s.kind === 2 || s.graduated || solIn <= 0n) return null;
   const bps = BigInt(feeBpsAt(feeParamsOf(s, p), nowSecs - s.createdAt.toNumber()));

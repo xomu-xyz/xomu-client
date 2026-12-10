@@ -1,7 +1,4 @@
-// Every coin on Xomu with its next egg price and curve progress, then the first living Xomu of
-// the first coin as the game sees it.
-//   npx tsx examples/read-coins.ts            (devnet)
-//   XOMU_RPC=<your rpc> npx tsx examples/read-coins.ts
+// Every coin with its egg price, then its first Xomu. Run: npx tsx examples/read-coins.ts
 import { finalStats } from '@xomu/engine';
 import { Connection } from '@solana/web3.js';
 import { creaturesOf, curveShare, DEVNET_RPC, eggQuote, fetchAllSpecies, fetchConfig, KIND, LAMPORTS, rarityOf, toXomu } from '../src';

@@ -1,5 +1,4 @@
-// One-call reads on top of the decoders: a coin, its creatures, a wallet's creatures, and the
-// game-ready Xomu behind any of them.
+// One-call reads: a coin, its creatures, a wallet's creatures and the Xomu behind them
 import { chainXomu, curveStage, deriveChainSpecies, type Xomu as GameXomu } from '@xomu/engine';
 import { Connection, PublicKey } from '@solana/web3.js';
 import {
@@ -42,8 +41,7 @@ export async function creaturesOf(conn: Connection, species: PublicKey, opts: { 
   return opts.living ? all.filter((c) => c.account.state === ALIVE || c.account.state === NESTED) : all;
 }
 
-/// the creatures whose NFT a wallet holds right now. A creature listed for sale is held by its
-/// listing, and one in a nest is still the owner's
+/// the creatures a wallet holds now, counting nested ones but not listed ones
 export async function creaturesOfWallet(conn: Connection, owner: PublicKey): Promise<Creature[]> {
   // a Metaplex Core asset starts with its key byte, then the owner
   const assets = await conn.getProgramAccounts(CORE_ID, { dataSlice: { offset: 0, length: 33 }, filters: [{ memcmp: { offset: 1, bytes: owner.toBase58() } }] });
@@ -69,8 +67,7 @@ export interface ToXomuOptions {
   market?: number;
 }
 
-/// the battle-ready Xomu behind an on-chain creature, exactly as the game builds it: genes from
-/// its DNA, rarity and shiny from the program's roll, the coin's class, elements and palette
+/// the battle-ready Xomu behind an on-chain creature, built exactly as the game builds it
 export function toXomu(coin: Coin, creature: Creature, opts: ToXomuOptions = {}): GameXomu {
   const s = coin.account, c = creature.account;
   const species = deriveChainSpecies({

@@ -1,5 +1,4 @@
-// Saves a few real devnet accounts for the tests: the config, one coin and its first creatures.
-//   npx tsx scripts/capture-fixtures.ts <coin mint>
+// Saves real devnet accounts for the tests: npx tsx scripts/capture-fixtures.ts <mint>
 import { writeFileSync } from 'node:fs';
 import { Connection, PublicKey } from '@solana/web3.js';
 import { configPda, creaturesOf, DEVNET_RPC, speciesPda } from '../src';
