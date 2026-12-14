@@ -6,6 +6,8 @@ import { getAssociatedTokenAddressSync, TOKEN_2022_PROGRAM_ID } from '@solana/sp
 import idl from '../idl/xomu.json' with { type: 'json' };
 import type { Xomu } from '../idl/xomu';
 
+export type { Xomu };
+
 export { BN };
 export type SpeciesAccount = IdlAccounts<Xomu>['species'];
 export type CreatureAccount = IdlAccounts<Xomu>['creature'];
@@ -93,10 +95,15 @@ export const decodeBounty = (data: Buffer): BountyAccount => coder.decode('bount
 export const decodeRoll = (data: Buffer): RollAccount => coder.decode('roll', data);
 
 const events = new EventParser(PROGRAM_ID, xomuProgram(new Connection(DEVNET_RPC)).coder);
+/// a program event: its camelCase name (`hatched`, `traded`, ...) and decoded fields
+export interface XomuEvent {
+  name: string;
+  data: Record<string, unknown>;
+}
 /// program events in a transaction's logs, names and fields in camelCase
-export const parseEvents = (logs: string[]) => [...events.parseLogs(logs)];
+export const parseEvents = (logs: string[]): XomuEvent[] => [...events.parseLogs(logs)].map((e) => ({ name: e.name, data: e.data as Record<string, unknown> }));
 
-export type AccountKind = 'config' | 'creature' | 'species' | 'nest' | 'listing' | 'bounty' | 'referral' | 'roll';
+export type AccountKind = 'config' | 'pendingconfig' | 'creature' | 'genome' | 'species' | 'nest' | 'listing' | 'bounty' | 'referral' | 'roll';
 const DISCRIMINATORS = Object.fromEntries(idl.accounts.map((a) => [a.name.toLowerCase(), Buffer.from(a.discriminator)])) as Record<AccountKind, Buffer>;
 /// which program account these bytes hold, from the 8-byte discriminator
 export function accountKind(data: Buffer | Uint8Array): AccountKind | null {
@@ -311,15 +318,17 @@ export function sellQuote(s: SpeciesAccount, p: ConfigParams, tokens: bigint, no
   return { sol: gross, fee: f, total: gross - f };
 }
 
-/// spot price in lamports per whole token, and the market cap it implies
-export function spotPrice(s: SpeciesAccount, p: ConfigParams) {
+/// spot price in lamports per whole token, and the market cap it implies; null for a Wild coin, which has no curve
+export function spotPrice(s: SpeciesAccount, p: ConfigParams): { lamportsPerToken: number; marketCap: number } | null {
+  if (s.kind === 2 || big(s.virtualTokens) === 0n) return null;
   const perToken = (Number(big(s.virtualSol)) / Number(big(s.virtualTokens))) * TOKEN;
   return { lamportsPerToken: perToken, marketCap: perToken * (Number(big(p.totalSupply)) / TOKEN) };
 }
 
-/// eggs sold off the curve, and how many it holds in total
-export function curveProgress(s: SpeciesAccount, p: ConfigParams) {
+/// eggs sold off the curve, and how many it holds in total; zeros for a Wild coin, which has no curve
+export function curveProgress(s: SpeciesAccount, p: ConfigParams): { sold: number; total: number } {
   const egg = big(s.eggTokens);
+  if (s.kind === 2 || egg === 0n) return { sold: 0, total: 0 };
   const total = Number(big(p.curveTokens) / egg);
   const left = Number(big(s.realTokens) / egg);
   return { sold: total - left, total };

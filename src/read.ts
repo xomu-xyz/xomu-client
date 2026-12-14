@@ -67,7 +67,7 @@ export interface ToXomuOptions {
   market?: number;
 }
 
-/// the battle-ready Xomu behind an on-chain creature, built exactly as the game builds it
+/// the Xomu the game battles with, built from an on-chain creature exactly as the game builds it
 export function toXomu(coin: Coin, creature: Creature, opts: ToXomuOptions = {}): GameXomu {
   const s = coin.account, c = creature.account;
   const species = deriveChainSpecies({

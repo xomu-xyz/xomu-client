@@ -17,7 +17,7 @@ It only reads. Transactions are built and signed by the Xomu app.
 
 ## Try it in a minute
 
-Needs Node 20 or newer.
+Needs Node 22.12 or newer.
 
 ```bash
 git clone https://github.com/xomu-xyz/xomu-client
@@ -62,7 +62,8 @@ const coin = await fetchCoin(conn, new PublicKey('HiYzmmoL2rZsrpLFdrNdwPGv7f3SQp
 if (!config || !coin) throw new Error('not found on this cluster');
 
 const egg = eggQuote(coin.account, config.params); // lamports, fee included; null once the curve is closed
-const [first] = await creaturesOf(conn, coin.address, { living: true });
+const [first] = (await creaturesOf(conn, coin.address, { living: true })).sort((a, b) => a.account.index.cmp(b.account.index));
+if (!first) throw new Error('no living Xomu yet');
 const beast = toXomu(coin, first, { params: config.params });
 console.log(egg?.total, beast.trait, beast.moves, finalStats(beast));
 ```
@@ -74,11 +75,13 @@ Other reads:
 | `fetchAllSpecies(conn)` | every coin |
 | `fetchCreature(conn, address)` | one creature |
 | `creaturesOfWallet(conn, owner)` | the creatures whose NFT a wallet holds |
-| `parseEvents(logs)` | program events (`Hatched`, `Traded`, `Graduated` and the rest) in a transaction's logs |
+| `parseEvents(logs)` | program events in a transaction's logs as `{ name, data }`, named in camelCase: `hatched`, `revealed`, `traded`, `released`, `melted`, `fused`, `rebirthStarted`, `nested`, `unnested`, `listed`, `delisted`, `creatureSold`, `bountyPosted`, `bountyClosed`, `graduated`, `graduatedTrade`, `migrated`, `speciesCreated`, `boughtBack`, `potFunded`, `poolFeesCollected`, `warChestPaid`, `referralPaid`, `randomnessBound`, `configProposed`, `configApplied` |
 | `buyQuoteForSol`, `sellQuote`, `releaseQuote` | curve quotes with fees, as the program charges them |
+| `spotPrice(species, params)` | lamports per whole token and the market cap; `null` for a Wild coin, which has no curve |
+| `curveProgress(species, params)` | eggs sold and eggs the curve holds; `{ sold: 0, total: 0 }` for a Wild coin |
 | `speciesPda`, `creaturePda`, `assetPda` and the rest | program addresses |
 
-The IDL is also exported as `@xomu/client/idl` if you want to build an Anchor `Program` yourself.
+The IDL is also exported as `@xomu/client/idl` (import it `with { type: 'json' }`), and its type as `Xomu`, if you want to build an Anchor `Program` yourself.
 
 ## Addresses
 

@@ -1,9 +1,4 @@
-/**
- * Program IDL in camelCase format in order to be used in JS/TS.
- *
- * Note that this is only a type helper and is not the actual IDL. The original
- * IDL can be found at `target/idl/xomu.json`.
- */
+// Type of the Anchor IDL in idl/xomu.json, camelCase as the TS client sees it
 export type Xomu = {
   "address": "JCercP3FHjUaCEA1NayxQhc5RFK9TxRCLVKszuJZQhnZ",
   "metadata": {
